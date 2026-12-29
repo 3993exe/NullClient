@@ -29,9 +29,8 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install --yes cmake ninja-build glslang-tools glslc
+          sudo apt-get install --yes cmake ninja-build glslang-tools
           command -v glslangValidator
-          command -v glslc
 
       - name: Set up Rust
         run: |
