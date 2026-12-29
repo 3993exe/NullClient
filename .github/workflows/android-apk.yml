@@ -19,12 +19,12 @@ jobs:
 
     steps:
       - name: Check out source and submodules
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -42,14 +42,14 @@ jobs:
 
       - name: Install Android SDK and NDK
         run: |
-          scripts/android/download_android_sdk.sh
+          bash scripts/android/download_android_sdk.sh
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36"
 
       - name: Build arm64 Release APK
-        run: scripts/android/cmake_android.sh arm64 Null org.nullclient.client Release build
+        run: bash scripts/android/cmake_android.sh arm64 Null org.nullclient.client Release build
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Null-arm64-release-apk
           path: build/Null-release.apk
