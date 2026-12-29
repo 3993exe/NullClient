@@ -1,0 +1,57 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - copilot/android-apk-ci
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    env:
+      ANDROID_HOME: /home/runner/Android/Sdk
+      ANDROID_SDK_ROOT: /home/runner/Android/Sdk
+
+    steps:
+      - name: Check out source and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake ninja-build
+
+      - name: Set up Rust
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal --target aarch64-linux-android
+          rustup default 1.92.0
+          cargo install cargo-ndk --locked
+
+      - name: Install Android SDK and NDK
+        run: |
+          scripts/android/download_android_sdk.sh
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36"
+
+      - name: Build arm64 Release APK
+        run: scripts/android/cmake_android.sh arm64 Null org.nullclient.client Release build
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Null-arm64-release-apk
+          path: build/Null-release.apk
+          if-no-files-found: error
+          retention-days: 7
