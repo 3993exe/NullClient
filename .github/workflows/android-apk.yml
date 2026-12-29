@@ -1,9 +1,6 @@
 name: Android APK
 
 on:
-  push:
-    branches:
-      - copilot/android-apk-ci
   workflow_dispatch:
 
 permissions:
